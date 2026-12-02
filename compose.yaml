@@ -17,11 +17,8 @@ services:
       dockerfile: Email/Dockerfile
     environment:
       DOTNET_ENVIRONMENT: ${EMAIL_ENVIRONMENT:-Development}
-      # Mesmo banco e mesmo provedor do backend (PostgreSql ou Sqlite). Com Sqlite, monte o arquivo do banco
-      # em um volume e aponte SQLITE_CONNECTION para ele (ex.: "Data Source=/data/labpoint.db").
-      Database__Provider: ${DATABASE_PROVIDER:-PostgreSql}
+      # Mesmo banco PostgreSQL do backend.
       ConnectionStrings__DbConnection: "Host=db;Port=5432;Database=pei;Username=pei;Password=pei"
-      ConnectionStrings__SqliteConnection: ${SQLITE_CONNECTION:-Data Source=/data/labpoint.db}
       Frontend__Url: ${FRONTEND_URL:-http://localhost:3000}
       Smtp__Host: ${SMTP_HOST:-}
       Smtp__Port: ${SMTP_PORT:-587}
@@ -33,7 +30,8 @@ services:
       - db
 
   db:
-    image: postgres:latest
+    # 18 ou superior: as migrations usam uuidv7().
+    image: postgres:18
     container_name: pei-db
     restart: unless-stopped
     ports:

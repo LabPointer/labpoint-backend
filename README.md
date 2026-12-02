@@ -52,37 +52,23 @@ Abra http://localhost:8080/swagger no seu navegador para ver a documentação da
 
 Backend e Email seguem o mesmo padrão (os arquivos reais são ignorados pelo git; copie dos `.example`):
 
-- `appsettings.json`: base, vale em todos os ambientes (feriados, logs, CORS e URLs de produção, escolha do banco).
+- `appsettings.json`: base, vale em todos os ambientes (feriados, logs, CORS e URLs de produção, banco).
 - `appsettings.Development.json`: só o que muda no desenvolvimento (banco local, `http://localhost:3000`, SMTP de
   teste no Email). O Backend roda em Development pelo perfil `http`; o Email, pelo `Email/Properties/launchSettings.json`.
-- A escolha do banco é `Database:Provider` (`PostgreSql` ou `Sqlite`) e deve ser a mesma no Backend e no Email.
+- O Backend e o Email apontam para o mesmo banco (`ConnectionStrings:DbConnection`).
 - O SMTP só existe no Email (o Backend não envia e-mails). Senhas ficam nos arquivos reais ou em variáveis de ambiente,
   nunca nos `.example`.
 
-## Banco de dados: PostgreSQL ou SQLite
+## Banco de dados
 
-O provedor é escolhido no `appsettings.json` (do Backend e do Email):
-
-```json
-"Database": { "Provider": "PostgreSql" },          // ou "Sqlite"
-"ConnectionStrings": {
-  "DbConnection": "Host=localhost;Port=5432;Database=pei;Username=pei;Password=pei",
-  "SqliteConnection": "Data Source=labpoint.db"
-}
-```
-
-- Cada provedor tem as próprias migrations: PostgreSQL em `Backend/Migrations` (contexto `AppDbContext`) e SQLite em
-  `Backend/Migrations/Sqlite` (contexto `SqliteAppDbContext`). Ao mudar o modelo, gere as duas:
-  - `dotnet ef migrations add Nome --context AppDbContext`
-  - `dotnet ef migrations add Nome --context SqliteAppDbContext --output-dir Migrations/Sqlite`
-- Para criar/atualizar o banco SQLite: `dotnet ef database update --context SqliteAppDbContext`.
-- No SQLite não há busca full-text (a busca usa só "contém") nem LISTEN/NOTIFY (o serviço de e-mail verifica a fila a
-  cada `OutboxPollSeconds`), e `lower()` não converte letras acentuadas.
+O LabPoint usa só PostgreSQL (18 ou superior, por causa do `uuidv7()`), configurado em `ConnectionStrings:DbConnection`
+no Backend e no Email. Para desenvolver, suba o banco com `docker compose up -d db`. As migrations ficam em
+`Backend/Migrations`.
 
 ## Projeto `Core`
 
-Class library com o que é comum ao Backend e ao serviço de e-mail: `AppDbContext`/`SqliteAppDbContext` e a escolha do
-provedor (`AddLabpointDatabase`), `BrazilClock`, `UsageTokens` (links de check-in/check-out), `TextSearch` e a fila de
+Class library com o que é comum ao Backend e ao serviço de e-mail: `AppDbContext` e o registro do banco
+(`AddLabpointDatabase`), `BrazilClock`, `UsageTokens` (links de check-in/check-out), `TextSearch` e a fila de
 e-mails (`Core.Email.EmailOutbox`).
 
 ## Serviço de e-mail (`Email/`)

@@ -66,7 +66,6 @@ as variáveis têm prioridade sobre o `appsettings.json`.
 | `ConnectionStrings__DbConnection` | sim | `Host=...neon.tech;...;SSL Mode=Require` | Banco PostgreSQL |
 | `Frontend__Url` | sim | `https://labpoint.vercel.app` | Links nos e-mails de confirmação e redefinição de senha |
 | `Cors__AllowedOrigins__0` | sim | `https://labpoint.vercel.app` | Origem do frontend liberada no CORS (adicione `__1`, `__2`... para mais) |
-| `Database__Provider` | não | `PostgreSql` (padrão) | Mantenha `PostgreSql` |
 | `Holidays__State` | não | `GO` (padrão) | UF dos feriados estaduais |
 | `ASPNETCORE_ENVIRONMENT` | não | `Production` (definido no Dockerfile) | Ambiente; não use `Development` em produção |
 
@@ -84,7 +83,6 @@ Já definidas no Dockerfile (não precisa mexer): `ASPNETCORE_HTTP_PORTS=8080` e
 | `Smtp__Password` | sim* | senha de app | Senha SMTP |
 | `Smtp__FromAddress` | sim | `labpoint@exemplo.com` | Remetente |
 | `Smtp__FromName` | não | `Labpoint` (padrão) | Nome do remetente |
-| `Database__Provider` | não | `PostgreSql` (padrão) | Igual ao Backend |
 | `DOTNET_ENVIRONMENT` | não | `Production` (definido no Dockerfile) | Ambiente |
 
 Ajustes opcionais da fila (padrões no `Email/appsettings.json.example`): `EmailService__OutboxPollSeconds`,

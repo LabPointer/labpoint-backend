@@ -34,7 +34,7 @@ builder.Services.AddControllers()
     });
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
-// PostgreSQL ou SQLite, conforme Database:Provider no appsettings (projeto Core).
+// PostgreSQL (ConnectionStrings:DbConnection), registrado pelo projeto Core.
 builder.Services.AddLabpointDatabase(builder.Configuration);
 
 builder.Services
@@ -185,7 +185,7 @@ using (var scope = app.Services.CreateScope())
 
     if (await context.Database.CanConnectAsync())
     {
-        Console.WriteLine($"{builder.Configuration.GetDatabaseProvider()} connected!!");
+        Console.WriteLine("PostgreSql connected!!");
         // Enum roles
         await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider);
 
@@ -196,7 +196,7 @@ using (var scope = app.Services.CreateScope())
     }
     else
     {
-        Console.WriteLine($"{builder.Configuration.GetDatabaseProvider()} connection failed!");
+        Console.WriteLine("PostgreSql connection failed!");
     }
 }
 

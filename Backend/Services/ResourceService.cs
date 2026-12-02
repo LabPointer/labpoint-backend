@@ -38,7 +38,7 @@ public class ResourceService(AppDbContext dbCtx) : IResourceService
 
         if (!string.IsNullOrWhiteSpace(query.SearchQuery))
         {
-            resourceQuery = resourceQuery.Where(ResourceAvailability.MatchesText(query.SearchQuery, dbCtx.Database.SupportsFullTextSearch()));
+            resourceQuery = resourceQuery.Where(ResourceAvailability.MatchesText(query.SearchQuery));
         }
 
         var ordered = resourceQuery.OrderBy(r => r.Name).ThenBy(r => r.Id);
