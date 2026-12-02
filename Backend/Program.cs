@@ -4,6 +4,7 @@ using Backend.Handler;
 using Backend.Services;
 using Data;
 using Services;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -84,6 +85,13 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 });
+
+// Chaves do Data Protection (cookie de login e links de confirmação/redefinição de senha). Com
+// DataProtection:KeysDirectory preenchido elas ficam nessa pasta e sobrevivem a reinícios e novos deploys
+// (na Discloud: /home/discloud/keys, o volume persistente). Vazio = padrão do ASP.NET.
+var keysDirectory = builder.Configuration["DataProtection:KeysDirectory"];
+if (!string.IsNullOrWhiteSpace(keysDirectory))
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysDirectory));
 
 // Padrão do Identity: 30 min. Com 1 min, bloquear uma conta ou trocar o cargo (que renovam o SecurityStamp)
 // derruba/atualiza a sessão já aberta quase imediatamente.

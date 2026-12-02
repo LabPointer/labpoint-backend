@@ -67,10 +67,11 @@ as variáveis têm prioridade sobre o `appsettings.json`.
 | `Frontend__Url` | sim | `https://labpoint.vercel.app` | Links nos e-mails de confirmação e redefinição de senha |
 | `Cors__AllowedOrigins__0` | sim | `https://labpoint.vercel.app` | Origem do frontend liberada no CORS (adicione `__1`, `__2`... para mais) |
 | `Holidays__State` | não | `GO` (padrão) | UF dos feriados estaduais |
-| `ASPNETCORE_ENVIRONMENT` | não | `Production` (definido no Dockerfile) | Ambiente; não use `Development` em produção |
+| `DataProtection__KeysDirectory` | recomendada | `/home/discloud/keys` | Guarda as chaves de login e dos links de senha no volume persistente; sem ela, todos são deslogados a cada deploy |
+| `ASPNETCORE_ENVIRONMENT` | não | `Production` (padrão) | Ambiente; não use `Development` em produção |
 
 Host e porta vêm do `"Urls": "http://0.0.0.0:8080"` do `appsettings.json` (a Discloud exige 8080); para trocar, use a
-variável `Urls`. O Dockerfile só define `HOME=/home/discloud`.
+variável `Urls`.
 
 ### E-mail (Email)
 
@@ -84,7 +85,7 @@ variável `Urls`. O Dockerfile só define `HOME=/home/discloud`.
 | `Smtp__Password` | sim* | senha de app | Senha SMTP |
 | `Smtp__FromAddress` | sim | `labpoint@exemplo.com` | Remetente |
 | `Smtp__FromName` | não | `Labpoint` (padrão) | Nome do remetente |
-| `DOTNET_ENVIRONMENT` | não | `Production` (definido no Dockerfile) | Ambiente |
+| `DOTNET_ENVIRONMENT` | não | `Production` (padrão) | Ambiente |
 
 Ajustes opcionais da fila (padrões no `Email/appsettings.json.example`): `EmailService__OutboxPollSeconds`,
 `EmailService__BatchSize`, `EmailService__MaxAttempts`, `EmailService__UsageScanSeconds`,
@@ -93,8 +94,9 @@ Ajustes opcionais da fila (padrões no `Email/appsettings.json.example`): `Email
 ## 4. Observações
 
 - A Discloud roda os containers como `1000:1000`; os Dockerfiles já deixam `/app` e `/home/discloud` com esse dono.
-- `/home/discloud` é o volume persistente. O Backend guarda lá as chaves do Data Protection (via `HOME`), então
-  login e links de confirmação/redefinição de senha continuam válidos depois de reiniciar ou republicar.
+- `/home/discloud` é o volume persistente. Com `DataProtection__KeysDirectory=/home/discloud/keys`, o Backend guarda lá
+  as chaves do Data Protection, então login e links de confirmação/redefinição de senha continuam válidos depois de
+  reiniciar ou republicar.
 - Depois do primeiro deploy do Email, confira no log se aparece `Escutando o canal email_outbox` e mande um e-mail de
   teste (ex.: "esqueci a senha"). Se o envio der timeout, a saída SMTP pode estar bloqueada na Discloud: teste a porta
   465 (`Smtp__Port=465`) ou use um provedor com porta alternativa (ex.: 2525).
