@@ -488,3 +488,6 @@ appsettings.Development.json
 *.db
 *.db-shm
 *.db-wal
+
+# Pacotes gerados para a Discloud (discloud/empacotar.ps1 / .sh)
+dist/

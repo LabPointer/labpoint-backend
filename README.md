@@ -100,3 +100,9 @@ SMTP (com novas tentativas) e agenda os avisos de check-in e check-out.
   O Gerenciar check-out mostra a situação dos avisos de cada sessão.
 - Configuração em `EmailService`: `OutboxPollSeconds`, `BatchSize`, `MaxAttempts`, `UsageScanSeconds`,
   `CheckInEmailMinutesBeforeWindow` (15) e `CheckOutEmailMinutesBeforeWindow` (0).
+
+## Deploy na Discloud
+
+Backend e serviço de e-mail sobem como dois apps separados (a Discloud não roda `docker compose`). Os Dockerfiles,
+os `discloud.config`, o script que gera os .zip e as variáveis de ambiente de cada app estão em
+[`discloud/README.md`](discloud/README.md).
