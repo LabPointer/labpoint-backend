@@ -8,6 +8,10 @@ RUN dotnet publish Email -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 
+# O Npgsql carrega a libgssapi_krb5 (GSSAPI/Kerberos), que não vem na imagem aspnet.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 COPY --from=build --chown=1000:1000 /app .
