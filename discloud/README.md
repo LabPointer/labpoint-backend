@@ -69,7 +69,8 @@ as variáveis têm prioridade sobre o `appsettings.json`.
 | `Holidays__State` | não | `GO` (padrão) | UF dos feriados estaduais |
 | `ASPNETCORE_ENVIRONMENT` | não | `Production` (definido no Dockerfile) | Ambiente; não use `Development` em produção |
 
-Já definidas no Dockerfile (não precisa mexer): `ASPNETCORE_HTTP_PORTS=8080` e `HOME=/home/discloud`.
+Host e porta vêm do `"Urls": "http://0.0.0.0:8080"` do `appsettings.json` (a Discloud exige 8080); para trocar, use a
+variável `Urls`. O Dockerfile só define `HOME=/home/discloud`.
 
 ### E-mail (Email)
 

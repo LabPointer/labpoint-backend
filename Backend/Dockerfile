@@ -30,8 +30,10 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 # A Discloud roda o container como 1000:1000. /home/discloud é o volume persistente: o HOME aponta para lá para o
 # ASP.NET guardar as chaves do Data Protection (cookies de login e links de confirmação/redefinição de senha) e elas
 # continuarem válidas depois de reiniciar ou republicar o app.
+# Host e porta vêm do "Urls" do appsettings.json (http://0.0.0.0:8080). ASPNETCORE_HTTP_PORTS vazio só apaga o
+# padrão da imagem base, que senão gera um aviso de "Overriding HTTP_PORTS" a cada inicialização.
 ENV ASPNETCORE_ENVIRONMENT=Production \
-    ASPNETCORE_HTTP_PORTS=8080 \
+    ASPNETCORE_HTTP_PORTS= \
     HOME=/home/discloud
 WORKDIR /app
 RUN mkdir -p /home/discloud && chown -R 1000:1000 /app /home/discloud
