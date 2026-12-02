@@ -34,7 +34,7 @@ builder.Services.AddControllers()
     });
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
-// PostgreSQL ou SQLite, conforme Database:Provider no appsettings (projeto Core).
+// PostgreSQL (ConnectionStrings:DbConnection), registrado pelo projeto Core.
 builder.Services.AddLabpointDatabase(builder.Configuration);
 
 builder.Services
@@ -49,17 +49,17 @@ builder.Services
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
-// O Render termina o HTTPS no proxy e repassa a requisição ao app por HTTP, avisando o esquema original em
+// A hospedagem (ex.: Discloud) termina o HTTPS no proxy e repassa a requisição ao app por HTTP, avisando o esquema original em
 // X-Forwarded-Proto. Sem isso Request.IsHttps seria sempre false e os cookies não sairiam como Secure.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    // O IP do proxy do Render não é fixo, então não dá para listá-lo em KnownProxies.
+    // O IP do proxy da hospedagem não é fixo, então não dá para listá-lo em KnownProxies.
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
 
-// Front (Vercel) e API (Render) ficam em sites diferentes: para o navegador aceitar e reenviar o cookie nas
+// Front (Vercel) e API (Discloud) ficam em sites diferentes: para o navegador aceitar e reenviar o cookie nas
 // requisições cross-site (fetch com credentials: "include") ele precisa ser SameSite=None e Secure.
 // Em Development (http://localhost) continua Lax/SameAsRequest, porque SameSite=None exige HTTPS.
 var isDevelopment = builder.Environment.IsDevelopment();
@@ -185,7 +185,7 @@ using (var scope = app.Services.CreateScope())
 
     if (await context.Database.CanConnectAsync())
     {
-        Console.WriteLine($"{builder.Configuration.GetDatabaseProvider()} connected!!");
+        Console.WriteLine("PostgreSql connected!!");
         // Enum roles
         await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider);
 
@@ -196,7 +196,7 @@ using (var scope = app.Services.CreateScope())
     }
     else
     {
-        Console.WriteLine($"{builder.Configuration.GetDatabaseProvider()} connection failed!");
+        Console.WriteLine("PostgreSql connection failed!");
     }
 }
 

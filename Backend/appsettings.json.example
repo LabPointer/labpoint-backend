@@ -1,16 +1,12 @@
 {
   // Base do Backend (vale em todos os ambientes). appsettings.{Ambiente}.json sobrescreve só o que muda.
 
-  // Banco de dados: "PostgreSql" (usa ConnectionStrings:DbConnection) ou "Sqlite" (usa ConnectionStrings:SqliteConnection).
-  // O serviço de e-mail (projeto Email) precisa apontar para o mesmo banco.
-  "Database": {
-    "Provider": "PostgreSql",
-    // Pasta do arquivo do SQLite (vazio = pasta atual do app). Na Discloud: "/home/discloud".
-    "SqliteDirectory": ""
-  },
+  // Endereço e porta em que a API escuta (0.0.0.0 = todas as interfaces, necessário dentro de container).
+  // Para trocar sem editar o arquivo: variável de ambiente Urls (ex.: Urls=http://0.0.0.0:5000).
+  "Urls": "http://0.0.0.0:8080",
+  // Banco PostgreSQL (18 ou superior). O serviço de e-mail (projeto Email) precisa apontar para o mesmo banco.
   "ConnectionStrings": {
-    "DbConnection": "Host=<endpoint>.neon.tech;Port=5432;Database=<database>;Username=<usuario>;Password=<senha>;SSL Mode=Require;Timeout=30",
-    "SqliteConnection": "Data Source=labpoint.db"
+    "DbConnection": "Host=<endpoint>.neon.tech;Port=5432;Database=<database>;Username=<usuario>;Password=<senha>;SSL Mode=Require;Timeout=30"
   },
   "Frontend": {
     "Url": "https://labpoint.vercel.app"

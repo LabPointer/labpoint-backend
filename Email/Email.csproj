@@ -22,7 +22,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- Core: AppDbContext (PostgreSQL ou SQLite), fila de e-mails, tokens e relógio de Brasília. -->
+        <!-- Core: AppDbContext (PostgreSQL), fila de e-mails, tokens e relógio de Brasília. -->
         <ProjectReference Include="..\Config\Config.csproj" />
         <ProjectReference Include="..\Core\Core.csproj" />
     </ItemGroup>

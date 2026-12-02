@@ -1,13 +1,8 @@
 {
   // Desenvolvimento (DOTNET_ENVIRONMENT=Development, definido no Properties/launchSettings.json): só o que muda em
-  // relação ao appsettings.json. Para usar SQLite, troque Provider para "Sqlite" (igual ao Backend) e aponte
-  // SqliteConnection para o mesmo arquivo do Backend (ex.: "Data Source=../Backend/labpoint.db").
-  "Database": {
-    "Provider": "PostgreSql"
-  },
+  // relação ao appsettings.json.
   "ConnectionStrings": {
-    "DbConnection": "Host=localhost;Port=5432;Database=pei;Username=pei;Password=pei",
-    "SqliteConnection": "Data Source=../Backend/labpoint.db"
+    "DbConnection": "Host=localhost;Port=5432;Database=pei;Username=pei;Password=pei"
   },
   "Frontend": {
     "Url": "http://localhost:3000"

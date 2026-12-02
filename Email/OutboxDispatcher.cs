@@ -9,8 +9,8 @@ using Npgsql;
 namespace Email;
 
 /// <summary>
-/// Consome a fila <c>email_outbox</c>. No PostgreSQL fica em <c>LISTEN email_outbox</c> para acordar assim que um e-mail
-/// é gravado; nos dois bancos varre a fila periodicamente (pega o que ficou para trás e as novas tentativas).
+/// Consome a fila <c>email_outbox</c>. Fica em <c>LISTEN email_outbox</c> para acordar assim que um e-mail é gravado
+/// e também varre a fila periodicamente (pega o que ficou para trás e as novas tentativas).
 /// Falhas são tentadas de novo com espera crescente até <c>MaxAttempts</c>. Avisos cujo prazo (<c>expires_at</c>) passou
 /// não são enviados: ficam com status Expirado.
 /// Cada e-mail é "reservado" antes do envio (UPDATE condicional em <c>next_attempt_at</c>), então mais de uma
@@ -51,11 +51,8 @@ public sealed class OutboxDispatcher(
                         // Esvazia o que estiver pronto antes de voltar a esperar.
                     }
 
-                    // Volta quando chega um NOTIFY (PostgreSQL) ou quando o intervalo de varredura passa.
-                    if (listener != null)
-                        await listener.WaitAsync(poll, stoppingToken);
-                    else
-                        await Task.Delay(poll, stoppingToken);
+                    // Volta quando chega um NOTIFY ou quando o intervalo de varredura passa.
+                    await listener.WaitAsync(poll, stoppingToken);
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -76,18 +73,9 @@ public sealed class OutboxDispatcher(
         }
     }
 
-    /// <summary>Conexão dedicada ao LISTEN (só PostgreSQL). Nulo no SQLite.</summary>
-    private async Task<NpgsqlConnection?> OpenListener(CancellationToken ct)
+    /// <summary>Conexão dedicada ao LISTEN.</summary>
+    private async Task<NpgsqlConnection> OpenListener(CancellationToken ct)
     {
-        await using var scope = scopeFactory.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        if (!db.Database.SupportsNotify())
-        {
-            logger.LogInformation("Banco sem LISTEN/NOTIFY: verificando a fila a cada {Seconds} s",
-                _settings.OutboxPollSeconds);
-            return null;
-        }
-
         // A string do contexto perde a senha depois de aberta; usa a da configuração.
         var connection = new NpgsqlConnection(configuration.GetConnectionString("DbConnection"));
         await connection.OpenAsync(ct);

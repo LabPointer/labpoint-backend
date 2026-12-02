@@ -3,8 +3,7 @@ using Email;
 using Services;
 
 // Serviço de e-mail do LabPoint: envia o que o backend coloca na fila email_outbox e agenda os avisos de
-// check-in/check-out. Não expõe HTTP: o único ponto de contato com o backend é o banco (PostgreSQL ou SQLite,
-// conforme Database:Provider, igual ao backend).
+// check-in/check-out. Não expõe HTTP: o único ponto de contato com o backend é o banco PostgreSQL.
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));

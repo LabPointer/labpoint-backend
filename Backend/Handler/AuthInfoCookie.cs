@@ -29,7 +29,7 @@ public static class AuthInfoCookie
     public static void Delete(HttpContext ctx) => ctx.Response.Cookies.Delete(Name, BuildOptions(ctx.Request));
 
     /// <summary>
-    /// Sob HTTPS (Render, via X-Forwarded-Proto) sai SameSite=None; Secure para valer entre o front e a API em
+    /// Sob HTTPS (atrás do proxy, via X-Forwarded-Proto) sai SameSite=None; Secure para valer entre o front e a API em
     /// sites diferentes; em http://localhost continua Lax.
     /// </summary>
     private static CookieOptions BuildOptions(HttpRequest request) => new()
