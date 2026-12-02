@@ -14,9 +14,8 @@ using Models.Usage;
 namespace Data;
 
 /// <summary>
-/// Contexto do banco do LabPoint. Esta classe é a versão PostgreSQL (migrations em <c>Backend/Migrations</c>);
-/// <see cref="SqliteAppDbContext"/> herda dela para o SQLite (migrations em <c>Backend/Migrations/Sqlite</c>).
-/// O provedor é escolhido em <c>Database:Provider</c> no appsettings (ver <see cref="DatabaseSetup"/>).
+/// Contexto do banco do LabPoint (PostgreSQL, migrations em <c>Backend/Migrations</c>). Registrado por
+/// <see cref="DatabaseSetup.AddLabpointDatabase"/>.
 /// </summary>
 public class AppDbContext : IdentityDbContext<AccountModel>
 {
@@ -69,27 +68,23 @@ public class AppDbContext : IdentityDbContext<AccountModel>
     {
         base.OnModelCreating(builder);
 
-        // Recursos exclusivos do PostgreSQL: id uuidv7 gerado pelo banco e índices de busca full-text.
-        // No SQLite o Identity gera o id (Guid) e a busca é feita só por trecho (LIKE).
-        if (Database.IsNpgsql())
-        {
-            builder.Entity<AccountModel>().Property(a => a.Id).HasDefaultValueSql("uuidv7()");
+        // Id uuidv7 gerado pelo banco (PostgreSQL 18+) e índices de busca full-text em português.
+        builder.Entity<AccountModel>().Property(a => a.Id).HasDefaultValueSql("uuidv7()");
 
-            builder.Entity<AccountModel>()
-                .HasIndex(a => new { a.Registration, a.UserName, a.Email })
-                .HasMethod("GIN")
-                .IsTsVectorExpressionIndex("portuguese");
+        builder.Entity<AccountModel>()
+            .HasIndex(a => new { a.Registration, a.UserName, a.Email })
+            .HasMethod("GIN")
+            .IsTsVectorExpressionIndex("portuguese");
 
-            builder.Entity<SpaceModel>()
-                .HasIndex(a => new { a.Name, a.Description })
-                .HasMethod("GIN")
-                .IsTsVectorExpressionIndex("portuguese");
+        builder.Entity<SpaceModel>()
+            .HasIndex(a => new { a.Name, a.Description })
+            .HasMethod("GIN")
+            .IsTsVectorExpressionIndex("portuguese");
 
-            builder.Entity<ResourceModel>()
-                .HasIndex(r => new { r.Name, r.Description })
-                .HasMethod("GIN")
-                .IsTsVectorExpressionIndex("portuguese");
-        }
+        builder.Entity<ResourceModel>()
+            .HasIndex(r => new { r.Name, r.Description })
+            .HasMethod("GIN")
+            .IsTsVectorExpressionIndex("portuguese");
 
         // Consultas de disponibilidade: reservas de um recurso que se sobrepõem a um período.
         builder.Entity<ResourceReserveModel>()

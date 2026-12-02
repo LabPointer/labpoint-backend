@@ -1,15 +1,10 @@
 {
   // Base do serviço de e-mail (vale em todos os ambientes). appsettings.{Ambiente}.json sobrescreve só o que muda.
 
-  // Mesmo banco do Backend: "PostgreSql" (ConnectionStrings:DbConnection) ou "Sqlite" (ConnectionStrings:SqliteConnection).
-  "Database": {
-    "Provider": "PostgreSql",
-    // Pasta do arquivo do SQLite (o mesmo do Backend; vazio = pasta atual do app). Na Discloud: "/home/discloud".
-    "SqliteDirectory": ""
-  },
+  // Mesmo banco PostgreSQL do Backend. No Neon, use a connection string direta (sem "-pooler"): o LISTEN não
+  // funciona pelo pooler.
   "ConnectionStrings": {
-    "DbConnection": "Host=<endpoint>.neon.tech;Port=5432;Database=<database>;Username=<usuario>;Password=<senha>;SSL Mode=Require;Timeout=30",
-    "SqliteConnection": "Data Source=labpoint.db"
+    "DbConnection": "Host=<endpoint>.neon.tech;Port=5432;Database=<database>;Username=<usuario>;Password=<senha>;SSL Mode=Require;Timeout=30"
   },
   // Endereço do frontend, usado nos links de check-in e check-out.
   "Frontend": {

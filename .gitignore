@@ -484,7 +484,6 @@ $RECYCLE.BIN/
 # App settings
 appsettings.json
 appsettings.Development.json
-# Banco SQLite local (Database:Provider = Sqlite)
-*.db
-*.db-shm
-*.db-wal
+
+# Pacotes gerados para a Discloud (discloud/empacotar.ps1 / .sh)
+dist/

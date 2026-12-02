@@ -11,7 +11,7 @@ namespace Core.Email;
 /// </summary>
 public static class EmailOutbox
 {
-    /// <summary>Canal do LISTEN/NOTIFY (só PostgreSQL). No SQLite o serviço de e-mail encontra os pedidos pela varredura.</summary>
+    /// <summary>Canal do LISTEN/NOTIFY que acorda o serviço de e-mail.</summary>
     public const string NotifyChannel = "email_outbox";
 
     public const string CheckInTemplate = "check-in.html";
@@ -39,7 +39,6 @@ public static class EmailOutbox
     /// <summary>Acorda o serviço de e-mail na hora (PostgreSQL). Dentro de uma transação, o aviso sai no commit.</summary>
     public static async Task NotifyAsync(AppDbContext dbCtx, CancellationToken ct = default)
     {
-        if (dbCtx.Database.SupportsNotify())
-            await dbCtx.Database.ExecuteSqlRawAsync($"SELECT pg_notify('{NotifyChannel}', '')", ct);
+        await dbCtx.Database.ExecuteSqlRawAsync($"SELECT pg_notify('{NotifyChannel}', '')", ct);
     }
 }

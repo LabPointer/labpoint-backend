@@ -13,8 +13,8 @@ public static class QueryHelpers
     /// devolvia vazio quando qualquer campo concatenado era nulo.
     /// </summary>
     /// <remarks>
-    /// Agora em minúsculas, para <c>EF.Functions.Like(campo.ToLower(), padrão, TextSearch.Escape)</c>, que funciona
-    /// no PostgreSQL e no SQLite (o ILIKE só existe no PostgreSQL). Ver <see cref="TextSearch"/>.
+    /// Agora em minúsculas, para <c>EF.Functions.Like(campo.ToLower(), padrão, TextSearch.Escape)</c>, . Ver
+    /// <see cref="TextSearch"/>.
     /// </remarks>
     public static string ContainsPattern(string term) => TextSearch.ContainsPattern(term);
 }

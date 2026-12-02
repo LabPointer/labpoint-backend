@@ -4,6 +4,7 @@ using Backend.Handler;
 using Backend.Services;
 using Data;
 using Services;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -34,7 +35,7 @@ builder.Services.AddControllers()
     });
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
-// PostgreSQL ou SQLite, conforme Database:Provider no appsettings (projeto Core).
+// PostgreSQL (ConnectionStrings:DbConnection), registrado pelo projeto Core.
 builder.Services.AddLabpointDatabase(builder.Configuration);
 
 builder.Services
@@ -49,17 +50,17 @@ builder.Services
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
-// O Render termina o HTTPS no proxy e repassa a requisição ao app por HTTP, avisando o esquema original em
+// A hospedagem (ex.: Discloud) termina o HTTPS no proxy e repassa a requisição ao app por HTTP, avisando o esquema original em
 // X-Forwarded-Proto. Sem isso Request.IsHttps seria sempre false e os cookies não sairiam como Secure.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    // O IP do proxy do Render não é fixo, então não dá para listá-lo em KnownProxies.
+    // O IP do proxy da hospedagem não é fixo, então não dá para listá-lo em KnownProxies.
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
 
-// Front (Vercel) e API (Render) ficam em sites diferentes: para o navegador aceitar e reenviar o cookie nas
+// Front (Vercel) e API (Discloud) ficam em sites diferentes: para o navegador aceitar e reenviar o cookie nas
 // requisições cross-site (fetch com credentials: "include") ele precisa ser SameSite=None e Secure.
 // Em Development (http://localhost) continua Lax/SameAsRequest, porque SameSite=None exige HTTPS.
 var isDevelopment = builder.Environment.IsDevelopment();
@@ -84,6 +85,13 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 });
+
+// Chaves do Data Protection (cookie de login e links de confirmação/redefinição de senha). Com
+// DataProtection:KeysDirectory preenchido elas ficam nessa pasta e sobrevivem a reinícios e novos deploys
+// (na Discloud: /home/discloud/keys, o volume persistente). Vazio = padrão do ASP.NET.
+var keysDirectory = builder.Configuration["DataProtection:KeysDirectory"];
+if (!string.IsNullOrWhiteSpace(keysDirectory))
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysDirectory));
 
 // Padrão do Identity: 30 min. Com 1 min, bloquear uma conta ou trocar o cargo (que renovam o SecurityStamp)
 // derruba/atualiza a sessão já aberta quase imediatamente.
@@ -185,7 +193,7 @@ using (var scope = app.Services.CreateScope())
 
     if (await context.Database.CanConnectAsync())
     {
-        Console.WriteLine($"{builder.Configuration.GetDatabaseProvider()} connected!!");
+        Console.WriteLine("PostgreSql connected!!");
         // Enum roles
         await IdentitySeeder.SeedRolesAsync(scope.ServiceProvider);
 
@@ -196,7 +204,7 @@ using (var scope = app.Services.CreateScope())
     }
     else
     {
-        Console.WriteLine($"{builder.Configuration.GetDatabaseProvider()} connection failed!");
+        Console.WriteLine("PostgreSql connection failed!");
     }
 }
 

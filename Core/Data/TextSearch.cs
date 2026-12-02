@@ -1,10 +1,9 @@
 namespace Data;
 
 /// <summary>
-/// Busca por trecho que funciona nos dois provedores. Use dentro das consultas assim:
+/// Busca por trecho, sem diferenciar maiúsculas. Use dentro das consultas assim:
 /// <code>EF.Functions.Like(x.Name.ToLower(), pattern, TextSearch.Escape)</code>
-/// com <c>pattern = TextSearch.ContainsPattern(termo)</c> (já em minúsculas). Substitui o ILIKE, que só existe no
-/// PostgreSQL. Observação: no SQLite, <c>lower()</c> só converte letras sem acento.
+/// com <c>pattern = TextSearch.ContainsPattern(termo)</c> (já em minúsculas).
 /// </summary>
 public static class TextSearch
 {
