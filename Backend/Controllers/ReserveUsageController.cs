@@ -64,7 +64,6 @@ public class ReserveUsageController(IReserveUsageService usageService) : Control
     [Authorize]
     [ProducesResponseType(typeof(IEnumerable<UsageSessionResponseDTO>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErroResponseDTO), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ErroResponseDTO), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetMine([FromQuery] UsageRequestDTO query) =>
         Ok(await usageService.GetMine(User, query));
 
@@ -141,7 +140,6 @@ public class ReserveUsageController(IReserveUsageService usageService) : Control
     [Authorize(Roles = "Admin,Root")]
     [ProducesResponseType(typeof(IEnumerable<UsageSessionResponseDTO>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErroResponseDTO), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ErroResponseDTO), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> AdminGet([FromQuery] AdminUsageRequestDTO query) =>
         Ok(await usageService.AdminGet(User, query));
 

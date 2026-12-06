@@ -1,5 +1,5 @@
+using Core.Data;
 using DTOs.Subject;
-using Data;
 using Microsoft.EntityFrameworkCore;
 using Models;
 

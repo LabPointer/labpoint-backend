@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Models;
 using Models.Account;
+using PostQuantum.Identity.Tokens;
 using Services;
 
 namespace Backend.Controllers;
@@ -18,7 +19,9 @@ public class AuthController(
     UserManager<AccountModel> userManager,
     SignInManager<AccountModel> signInManager,
     IBackgroundTaskService queueService,
-    IOptions<FrontendSettings> frontend) : ControllerBase
+    IOptions<FrontendSettings> frontend,
+    IPostQuantumTokenService<AccountModel> postQuantumTokenService,
+    IOptions<PostQuantumJwtSettings> postQuantumJwt) : ControllerBase
 {
     /// <summary>
     /// Registrar
@@ -94,9 +97,9 @@ public class AuthController(
     /// <summary>
     /// Entrar
     /// </summary>
-    /// <remarks>Autentica por matrícula e senha e grava o cookie de sessão.</remarks>
+    /// <remarks>Autentica por matrícula e senha, grava o cookie de sessão e devolve um bearer token ML-DSA-65.</remarks>
     [HttpPost("sign-in")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(SignInResponseDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErroResponseDTO), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErroResponseDTO), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> PostSignIn([FromBody] SignInRequestDTO body)
@@ -120,7 +123,11 @@ public class AuthController(
         var roles = await userManager.GetRolesAsync(user);
         AuthInfoCookie.Write(HttpContext, user.UserName, user.Registration, roles);
 
-        return Ok();
+        var accessToken = await postQuantumTokenService.CreateTokenAsync(user, HttpContext.RequestAborted);
+        return Ok(new SignInResponseDTO(
+            accessToken,
+            "Bearer",
+            checked(postQuantumJwt.Value.LifetimeMinutes * 60)));
     }
 
     /// <summary>

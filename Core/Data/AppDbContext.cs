@@ -1,6 +1,6 @@
-using Models;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Models;
 using Models.Account;
 using Models.Calendar;
 using Models.Email;
@@ -11,7 +11,7 @@ using Models.Schedule;
 using Models.Subject;
 using Models.Usage;
 
-namespace Data;
+namespace Core.Data;
 
 /// <summary>
 /// Contexto do banco do LabPoint (PostgreSQL, migrations em <c>Backend/Migrations</c>). Registrado por

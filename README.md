@@ -65,6 +65,21 @@ O LabPoint usa só PostgreSQL (18 ou superior, por causa do `uuidv7()`), configu
 no Backend e no Email. Para desenvolver, suba o banco com `docker compose up -d db`. As migrations ficam em
 `Backend/Migrations`.
 
+## Autenticação pós-quântica
+
+O login continua emitindo o cookie Identity usado pelo frontend e também devolve um bearer token ML-DSA-65.
+Endpoints `[Authorize]` aceitam um dos dois; quando a requisição inclui `Authorization: Bearer`, esse esquema é
+priorizado. As roles e a situação da conta do bearer são revalidadas no PostgreSQL em cada requisição protegida.
+
+Em Development, a API gera uma chave temporária se `PostQuantumJwt:SigningPrivateKey` não estiver configurada.
+Esses tokens deixam de validar ao reiniciar a API. Em produção, configure a variável
+`PostQuantumJwt__SigningPrivateKey` com a chave privada ML-DSA-65 em Base64 (formato de chave privada FIPS 204).
+Mantenha esse valor em um secret store; não o inclua em `appsettings` versionado. `PostQuantumJwt:Issuer`,
+`Audience`, `KeyId` e `LifetimeMinutes` podem ser definidos por configuração; o padrão do token é 15 minutos.
+O token não precisa de migration no PostgreSQL. A configuração atual usa uma única chave ativa; substituí-la
+invalida tokens já emitidos. Esses JWTs ML-DSA-65 são destinados a sistemas que controlam o emissor e o validador,
+não a provedores JWT/OIDC genéricos. Em Linux, o runtime precisa de OpenSSL 3.5 ou superior.
+
 ## Projeto `Core`
 
 Class library com o que é comum ao Backend e ao serviço de e-mail: `AppDbContext` e o registro do banco

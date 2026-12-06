@@ -1,22 +1,61 @@
+using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Backend.Data;
 using Backend.Handler;
 using Backend.Services;
-using Data;
+using Core.Data;
 using Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Models;
 using Models.Account;
+using PostQuantum.AspNetCore;
+using PostQuantum.Identity.DependencyInjection;
+using PostQuantum.Identity.Tokens;
+using PostQuantum.Jwt;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+const string cookieOrPostQuantumScheme = "CookieOrPostQuantum";
+
+var postQuantumSettings = builder.Configuration
+    .GetSection("PostQuantumJwt")
+    .Get<PostQuantumJwtSettings>() ?? new PostQuantumJwtSettings();
+
+if (string.IsNullOrWhiteSpace(postQuantumSettings.Issuer)
+    || string.IsNullOrWhiteSpace(postQuantumSettings.Audience)
+    || string.IsNullOrWhiteSpace(postQuantumSettings.KeyId)
+    || postQuantumSettings.LifetimeMinutes is < 1 or > 1440)
+{
+    throw new InvalidOperationException("A configuração PostQuantumJwt está incompleta ou inválida.");
+}
+
+var signingKeyValue = builder.Configuration["PostQuantumJwt:SigningPrivateKey"];
+var usesEphemeralSigningKey = string.IsNullOrWhiteSpace(signingKeyValue);
+if (usesEphemeralSigningKey && !builder.Environment.IsDevelopment())
+{
+    throw new InvalidOperationException(
+        "Configure PostQuantumJwt:SigningPrivateKey com a chave privada ML-DSA-65 em Base64.");
+}
+
+using var signingKey = usesEphemeralSigningKey
+    ? MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65)
+    : MLDsa.ImportMLDsaPrivateKey(
+        MLDsaAlgorithm.MLDsa65,
+        Convert.FromBase64String(signingKeyValue!));
+using var verificationKey = MLDsa.ImportMLDsaPublicKey(
+    MLDsaAlgorithm.MLDsa65,
+    signingKey.ExportMLDsaPublicKey());
 
 // Settings
 builder.Services.Configure<FrontendSettings>(builder.Configuration.GetSection("Frontend"));
 builder.Services.Configure<HolidaySettings>(builder.Configuration.GetSection("Holidays"));
+builder.Services.Configure<PostQuantumJwtSettings>(builder.Configuration.GetSection("PostQuantumJwt"));
 
 // Services
 builder.Services.AddControllers()
@@ -48,6 +87,15 @@ builder.Services
         options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ ";
     })
     .AddEntityFrameworkStores<AppDbContext>()
+    .AddArgon2idPasswordHasherWithMigration<AccountModel>()
+    .AddPostQuantumTokens<AccountModel>(options =>
+    {
+        options.SigningKey = signingKey;
+        options.KeyId = postQuantumSettings.KeyId;
+        options.Issuer = postQuantumSettings.Issuer;
+        options.Audience = postQuantumSettings.Audience;
+        options.Lifetime = TimeSpan.FromMinutes(postQuantumSettings.LifetimeMinutes);
+    })
     .AddDefaultTokenProviders();
 
 // A hospedagem (ex.: Discloud) termina o HTTPS no proxy e repassa a requisição ao app por HTTP, avisando o esquema original em
@@ -98,7 +146,70 @@ if (!string.IsNullOrWhiteSpace(keysDirectory))
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.FromMinutes(1));
 
-builder.Services.AddAuthorization();
+builder.Services
+    .AddAuthentication()
+    .AddPolicyScheme(cookieOrPostQuantumScheme, cookieOrPostQuantumScheme, options =>
+    {
+        options.ForwardDefaultSelector = context =>
+        {
+            var authorization = context.Request.Headers.Authorization.ToString();
+            return authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? PostQuantumJwtBearerDefaults.AuthenticationScheme
+                : IdentityConstants.ApplicationScheme;
+        };
+    })
+    .AddPostQuantumJwtBearer(options =>
+    {
+        options.NameClaimType = "name";
+        options.RoleClaimType = "role";
+        options.ValidationParameters = new PqJwtValidationParameters
+        {
+            SignatureVerificationKey = verificationKey,
+            ValidIssuer = postQuantumSettings.Issuer,
+            ValidAudience = postQuantumSettings.Audience
+        };
+        options.Events.OnTokenValidated = async context =>
+        {
+            var principal = context.Principal;
+            var identity = principal?.Identity as ClaimsIdentity;
+            var subject = principal?.FindFirst("sub")?.Value;
+            if (identity is null || string.IsNullOrWhiteSpace(subject))
+            {
+                context.Result = AuthenticateResult.Fail("O token não contém um usuário válido.");
+                return;
+            }
+
+            var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<AccountModel>>();
+            var user = await userManager.FindByIdAsync(subject);
+            if (user is null || !user.EmailConfirmed || await userManager.IsLockedOutAsync(user))
+            {
+                context.Result = AuthenticateResult.Fail("A conta não está mais disponível.");
+                return;
+            }
+
+            foreach (var claim in identity.FindAll(ClaimTypes.NameIdentifier).ToArray())
+                identity.RemoveClaim(claim);
+
+            identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, user.Id));
+
+            foreach (var nameClaim in identity.FindAll("name").ToArray())
+                identity.RemoveClaim(nameClaim);
+            identity.AddClaim(new Claim("name", user.UserName ?? string.Empty));
+
+            foreach (var roleClaim in identity.FindAll("role").ToArray())
+                identity.RemoveClaim(roleClaim);
+
+            var roles = await userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+                identity.AddClaim(new Claim("role", role));
+        };
+    });
+builder.Services.AddAuthorization(options =>
+{
+    options.DefaultPolicy = new AuthorizationPolicyBuilder(cookieOrPostQuantumScheme)
+        .RequireAuthenticatedUser()
+        .Build();
+});
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddSingleton<IBackgroundTaskService>(new BackgroundTaskService(capacity: 200));
 builder.Services.AddHostedService<QueueService>();
@@ -153,6 +264,12 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+if (usesEphemeralSigningKey)
+{
+    app.Logger.LogWarning(
+        "PostQuantumJwt está usando uma chave ML-DSA-65 efêmera de desenvolvimento; tokens deixarão de validar ao reiniciar a API.");
+}
 
 // Precisa vir antes de todo o resto para o esquema/IP originais valerem nos middlewares seguintes.
 app.UseForwardedHeaders();

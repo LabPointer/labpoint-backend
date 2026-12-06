@@ -1,6 +1,6 @@
 using System.Text.Json;
+using Core.Data;
 using Core.Email;
-using Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Models;

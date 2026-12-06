@@ -1,6 +1,6 @@
 using DTOs.Common;
 using Backend.Handler;
-using Data;
+using Core.Data;
 using DTOs.Resource;
 using Microsoft.EntityFrameworkCore;
 using Models.Resource;

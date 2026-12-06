@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Backend.Handler;
-using Data;
+using Core.Data;
 using DTOs.Account;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
