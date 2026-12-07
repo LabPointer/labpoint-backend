@@ -9,7 +9,6 @@
     "DbConnection": "Host=<endpoint>.neon.tech;Port=5432;Database=<database>;Username=<usuario>;Password=<senha>;SSL Mode=Require;Timeout=30"
   },
   // Pasta das chaves do Data Protection (login e links de senha). Vazio = padrão do ASP.NET.
-  // Na Discloud: "/home/discloud/keys" (volume persistente), pela variável DataProtection__KeysDirectory.
   "DataProtection": {
     "KeysDirectory": ""
   },

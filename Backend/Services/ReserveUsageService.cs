@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Backend.Handler;
-using Data;
+using Core.Data;
+using Core.Time;
 using DTOs.Schedule;
 using DTOs.Usage;
 using Microsoft.EntityFrameworkCore;
@@ -425,7 +426,7 @@ public class ReserveUsageService(AppDbContext dbCtx) : IReserveUsageService
     private async Task<UsageRow> LoadRow(long usageId) =>
         await UsageQueries.Project(dbCtx.ReserveUsages.AsNoTracking().Where(u => u.Id == usageId)).FirstAsync();
 
-    /// <summary>Paginado (Limit + 1: o extra indica próxima página); vazio = 404, como as outras listagens.</summary>
+    /// <summary>Paginado (Limit + 1: o extra indica próxima página); sem resultados retorna lista vazia.</summary>
     private static async Task<List<UsageSessionResponseDTO>> List(IQueryable<ReserveUsageModel> queryable, int limit, int offset)
     {
         var rows = await UsageQueries.Project(queryable
@@ -435,11 +436,6 @@ public class ReserveUsageService(AppDbContext dbCtx) : IReserveUsageService
                 .Skip(offset)
                 .Take(limit + 1))
             .ToListAsync();
-
-        if (rows.Count == 0)
-        {
-            throw new ResourceNotFoundException("Nenhuma sessão de uso encontrada com os filtros fornecidos.");
-        }
 
         return rows.Select(r => r.ToDto()).ToList();
     }

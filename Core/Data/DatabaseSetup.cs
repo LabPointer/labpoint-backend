@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Models;
 
-namespace Data;
+namespace Core.Data;
 
 /// <summary>
 /// Registra o <see cref="AppDbContext"/> no PostgreSQL, com a connection string <c>ConnectionStrings:DbConnection</c>:

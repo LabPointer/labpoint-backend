@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Net.Http.Json;
-using Data;
+using Core.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;

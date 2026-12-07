@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Data;
+using Core.Data;
 using Microsoft.EntityFrameworkCore;
 using Models;
 using Models.Resource;

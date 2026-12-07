@@ -1,5 +1,5 @@
+using Core.Data;
 using Core.Email;
-using Data;
 using Microsoft.AspNetCore.Identity;
 using Models.Account;
 

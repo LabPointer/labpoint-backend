@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Core;
+namespace Core.Security;
 
 /// <summary>
 /// Tokens dos links de check-in/check-out: o token (base64url) vai só no e-mail; o banco guarda o SHA-256 dele.

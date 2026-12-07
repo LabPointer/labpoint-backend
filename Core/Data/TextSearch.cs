@@ -1,4 +1,4 @@
-namespace Data;
+namespace Core.Data;
 
 /// <summary>
 /// Busca por trecho, sem diferenciar maiúsculas. Use dentro das consultas assim:

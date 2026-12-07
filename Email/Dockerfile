@@ -15,7 +15,7 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY --from=build --chown=1000:1000 /app .
-RUN mkdir -p /home/discloud && chown 1000:1000 /app /home/discloud
+RUN chown 1000:1000 /app
 
 USER 1000
 

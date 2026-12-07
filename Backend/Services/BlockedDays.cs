@@ -1,4 +1,4 @@
-using Data;
+using Core.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Services;

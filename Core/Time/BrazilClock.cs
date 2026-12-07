@@ -1,4 +1,4 @@
-namespace Core;
+namespace Core.Time;
 
 /// <summary>
 /// Hora oficial de Brasília. O Brasil não tem mais horário de verão, então um deslocamento fixo evita depender do

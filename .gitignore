@@ -485,5 +485,8 @@ $RECYCLE.BIN/
 appsettings.json
 appsettings.Development.json
 
+# Chaves privadas locais do backend
+/Backend/keys/
+
 # Pacotes gerados para a Discloud (discloud/empacotar.ps1 / .sh)
 dist/

@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Data;
+using Core.Data;
 using Microsoft.EntityFrameworkCore;
 using Models.Email;
 

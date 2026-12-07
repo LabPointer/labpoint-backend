@@ -32,21 +32,20 @@ RUN dotnet publish Backend/Backend.csproj -c Release -o /app/Backend /p:UseAppHo
     && dotnet publish Email/Email.csproj -c Release -o /app/Email /p:UseAppHost=false
 
 # aspnet (e não runtime): o Email também usa o Identity, que faz parte do ASP.NET Core.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.24
 # O Npgsql do Email carrega a libgssapi_krb5 (GSSAPI/Kerberos), que não vem na imagem aspnet.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
-    && rm -rf /var/lib/apt/lists/*
-# A Discloud roda o container como 1000:1000 e /home/discloud é o volume persistente (chaves do Data Protection).
+RUN apk add --no-cache krb5-libs
+# A Discloud roda o container como 1000:1000.
 # Host e porta da API vêm do "Urls" do appsettings (http://0.0.0.0:8080); ASPNETCORE_HTTP_PORTS vazio evita o
 # aviso "Overriding HTTP_PORTS".
 ENV ASPNETCORE_ENVIRONMENT=Production \
     DOTNET_ENVIRONMENT=Production \
     ASPNETCORE_HTTP_PORTS= \
-    HOME=/home/discloud
+    DataProtection__KeysDirectory=/app/data-protection-keys
 WORKDIR /app
 COPY --from=build --chown=1000:1000 /app .
-RUN mkdir -p /home/discloud && chown 1000:1000 /app /home/discloud
+RUN mkdir -p /app/data-protection-keys \
+    && chown 1000:1000 /app /app/Backend /app/Email /app/data-protection-keys
 USER 1000
 EXPOSE 8080
 # Cada app roda de dentro da própria pasta: o .NET procura o appsettings.json na pasta atual. Para o e-mail, comente
