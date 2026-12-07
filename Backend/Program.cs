@@ -35,19 +35,13 @@ if (string.IsNullOrWhiteSpace(postQuantumSettings.Issuer)
     throw new InvalidOperationException("A configuração PostQuantumJwt está incompleta ou inválida.");
 }
 
-var signingKeyValue = builder.Configuration["PostQuantumJwt:SigningPrivateKey"];
-var usesEphemeralSigningKey = string.IsNullOrWhiteSpace(signingKeyValue);
-if (usesEphemeralSigningKey && !builder.Environment.IsDevelopment())
+if (!MLDsa.IsSupported)
 {
-    throw new InvalidOperationException(
-        "Configure PostQuantumJwt:SigningPrivateKey com a chave privada ML-DSA-65 em Base64.");
+    throw new PlatformNotSupportedException(
+        "ML-DSA não está disponível nesta plataforma. Em Linux, use OpenSSL 3.5 ou superior.");
 }
 
-using var signingKey = usesEphemeralSigningKey
-    ? MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65)
-    : MLDsa.ImportMLDsaPrivateKey(
-        MLDsaAlgorithm.MLDsa65,
-        Convert.FromBase64String(signingKeyValue!));
+using var signingKey = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
 using var verificationKey = MLDsa.ImportMLDsaPublicKey(
     MLDsaAlgorithm.MLDsa65,
     signingKey.ExportMLDsaPublicKey());
@@ -134,9 +128,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-// Chaves do Data Protection (cookie de login e links de confirmação/redefinição de senha). Com
-// DataProtection:KeysDirectory preenchido elas ficam nessa pasta e sobrevivem a reinícios e novos deploys
-// (na Discloud: /home/discloud/keys, o volume persistente). Vazio = padrão do ASP.NET.
+// Chaves do Data Protection protegem cookies e links do Identity; são distintas da chave de assinatura dos JWTs.
+// Configure DataProtection:KeysDirectory para persistir o key ring fora do armazenamento efêmero do container.
 var keysDirectory = builder.Configuration["DataProtection:KeysDirectory"];
 if (!string.IsNullOrWhiteSpace(keysDirectory))
     builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysDirectory));
@@ -265,11 +258,8 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
-if (usesEphemeralSigningKey)
-{
-    app.Logger.LogWarning(
-        "PostQuantumJwt está usando uma chave ML-DSA-65 efêmera de desenvolvimento; tokens deixarão de validar ao reiniciar a API.");
-}
+app.Logger.LogWarning(
+    "A chave de assinatura ML-DSA-65 foi gerada em memória; tokens deixam de validar após reinício e instâncias diferentes não compartilham a chave.");
 
 // Precisa vir antes de todo o resto para o esquema/IP originais valerem nos middlewares seguintes.
 app.UseForwardedHeaders();

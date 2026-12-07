@@ -71,14 +71,20 @@ O login continua emitindo o cookie Identity usado pelo frontend e também devolv
 Endpoints `[Authorize]` aceitam um dos dois; quando a requisição inclui `Authorization: Bearer`, esse esquema é
 priorizado. As roles e a situação da conta do bearer são revalidadas no PostgreSQL em cada requisição protegida.
 
-Em Development, a API gera uma chave temporária se `PostQuantumJwt:SigningPrivateKey` não estiver configurada.
-Esses tokens deixam de validar ao reiniciar a API. Em produção, configure a variável
-`PostQuantumJwt__SigningPrivateKey` com a chave privada ML-DSA-65 em Base64 (formato de chave privada FIPS 204).
-Mantenha esse valor em um secret store; não o inclua em `appsettings` versionado. `PostQuantumJwt:Issuer`,
-`Audience`, `KeyId` e `LifetimeMinutes` podem ser definidos por configuração; o padrão do token é 15 minutos.
-O token não precisa de migration no PostgreSQL. A configuração atual usa uma única chave ativa; substituí-la
-invalida tokens já emitidos. Esses JWTs ML-DSA-65 são destinados a sistemas que controlam o emissor e o validador,
-não a provedores JWT/OIDC genéricos. Em Linux, o runtime precisa de OpenSSL 3.5 ou superior.
+No início de cada processo, a API gera aleatoriamente uma chave ML-DSA-65 em memória; não é necessário criar,
+enviar ou configurar um arquivo PEM. Tokens bearer deixam de validar quando a API reinicia ou é reimplantada, e
+réplicas diferentes geram chaves incompatíveis. Portanto, essa configuração é adequada apenas enquanto houver uma
+única instância e for aceitável que reinícios invalidem os tokens ativos.
+
+`PostQuantumJwt:Issuer`, `Audience`, `KeyId` e `LifetimeMinutes` podem ser definidos por configuração; o padrão do
+token é 15 minutos.
+O token não precisa de migration no PostgreSQL. Esses JWTs ML-DSA-65 são destinados a sistemas que controlam o
+emissor e o validador, não a provedores JWT/OIDC genéricos. Em Linux, o runtime precisa de OpenSSL 3.5 ou superior;
+os Dockerfiles do backend usam .NET 10 Alpine 3.24 para fornecer essa versão. O `DataProtection:KeysDirectory`
+configurado no Docker (`/app/data-protection-keys`) é separado da chave ML-DSA e protege os cookies do Identity.
+Esse diretório fica no filesystem do container; se ele for destruído ou reimplantado, as sessões de cookie também
+podem ser invalidadas. Para manter cookies entre deploys, configure `DataProtection__KeysDirectory` para um volume
+persistente acessível no container e remova configurações antigas que apontem para diretórios inacessíveis.
 
 ## Projeto `Core`
 
