@@ -24,8 +24,6 @@ public sealed class UsageEmailScheduler(
     IOptions<FrontendSettings> frontend,
     ILogger<UsageEmailScheduler> logger) : BackgroundService
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
-
     private readonly EmailServiceSettings _settings = options.Value;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -148,7 +146,7 @@ public sealed class UsageEmailScheduler(
     private void Enqueue(AppDbContext db, DueSession session, string token, bool isCheckIn)
     {
         var link = $"{frontend.Value.Url.TrimEnd('/')}/usage?token={Uri.EscapeDataString(token)}";
-        var date = session.Date.ToString("dd/MM/yyyy", PtBr);
+        var date = session.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
         var shift = session.Shift switch
         {
             EShift.Morning => "Manhã",
@@ -157,7 +155,7 @@ public sealed class UsageEmailScheduler(
         };
         var schedules = string.Join(", ", session.SpaceSlots.Concat(session.ResourceSlots)
             .OrderBy(s => s.StartAt)
-            .Select(s => $"{s.StartAt.ToString("HH:mm", PtBr)}–{s.EndAt.ToString("HH:mm", PtBr)}"));
+            .Select(s => $"{s.StartAt.ToString("HH:mm", CultureInfo.InvariantCulture)}–{s.EndAt.ToString("HH:mm", CultureInfo.InvariantCulture)}"));
 
         var values = new Dictionary<string, string>
         {
@@ -166,7 +164,7 @@ public sealed class UsageEmailScheduler(
             ["date"] = date,
             ["shift"] = shift,
             ["schedules"] = schedules,
-            ["deadline"] = BrazilClock.ToLocal(session.ClosesAt).ToString("HH:mm", PtBr),
+            ["deadline"] = BrazilClock.ToLocal(session.ClosesAt).ToString("HH:mm", CultureInfo.InvariantCulture),
             ["link"] = link
         };
 
