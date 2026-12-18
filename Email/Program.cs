@@ -10,9 +10,6 @@ builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"
 builder.Services.Configure<FrontendSettings>(builder.Configuration.GetSection("Frontend"));
 builder.Services.Configure<EmailServiceSettings>(builder.Configuration.GetSection("EmailService"));
 
-if (string.IsNullOrWhiteSpace(builder.Configuration["Frontend:Url"]))
-    throw new InvalidOperationException("Configure Frontend:Url (usado nos links de check-in/check-out).");
-
 builder.Services.AddLabpointDatabase(builder.Configuration);
 builder.Services.AddSingleton<SmtpMailer>();
 builder.Services.AddHostedService<OutboxDispatcher>();

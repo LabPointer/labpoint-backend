@@ -185,12 +185,13 @@ public class AuthController(
 
     private async Task SendEmailConfirmAsync(AccountModel user)
     {
+        var requestOrigin = Request.Headers.Origin.ToString();
         await queueService.EnqueueAsync(async (sp, ct) =>
         {
             var emailService = sp.GetRequiredService<IEmailSender<AccountModel>>();
             var userService = sp.GetRequiredService<UserManager<AccountModel>>();
             var token = await userService.GenerateEmailConfirmationTokenAsync(user);
-            var link = $"{frontend.Value.Url}/confirm-email?userId={user.Id}&token={Uri.EscapeDataString(token)}";
+            var link = $"{frontend.Value.ResolveUrl(requestOrigin)}/confirm-email?userId={user.Id}&token={Uri.EscapeDataString(token)}";
 
             await emailService.SendConfirmationLinkAsync(user, user.Email!, link);
         });
@@ -198,13 +199,14 @@ public class AuthController(
     
     private async Task SendPasswordResetAsync(AccountModel user)
     {
+        var requestOrigin = Request.Headers.Origin.ToString();
         await queueService.EnqueueAsync(async (sp, ct) =>
         {
             var emailService = sp.GetRequiredService<IEmailSender<AccountModel>>();
             var userService = sp.GetRequiredService<UserManager<AccountModel>>();
             var token = await userService.GeneratePasswordResetTokenAsync(user);
-            var frontendUrl = frontend.Value.Url;
-            var link = $"{frontendUrl.TrimEnd('/')}/reset-password" +
+            var frontendUrl = frontend.Value.ResolveUrl(requestOrigin);
+            var link = $"{frontendUrl}/reset-password" +
                        $"?email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(token)}";
 
             await emailService.SendPasswordResetLinkAsync(user, user.Email!, link);

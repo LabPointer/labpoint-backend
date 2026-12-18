@@ -50,19 +50,17 @@ Abra http://localhost:8080/swagger no seu navegador para ver a documentação da
 
 ## appsettings
 
-Backend e Email seguem o mesmo padrão (os arquivos reais são ignorados pelo git; copie dos `.example`):
+Backend e Email usam apenas um arquivo `appsettings.json` cada (os arquivos reais são ignorados pelo git; copie dos `appsettings.json.example`):
 
-- `appsettings.json`: base, vale em todos os ambientes (feriados, logs, CORS e URLs de produção, banco).
-- `appsettings.Development.json`: só o que muda no desenvolvimento (banco local, `http://localhost:3000`, SMTP de
-  teste no Email). O Backend roda em Development pelo perfil `http`; o Email, pelo `Email/Properties/launchSettings.json`.
-- O Backend e o Email apontam para o mesmo banco (`ConnectionStrings:DbConnection`).
-- O SMTP só existe no Email (o Backend não envia e-mails). Senhas ficam nos arquivos reais ou em variáveis de ambiente,
-  nunca nos `.example`.
+- `ConnectionStrings:DbConnection`: aponta para o PostgreSQL local (`Host=localhost;Port=5432;Database=pei;Username=pei;Password=pei`), o mesmo nos dois projetos.
+- `Frontend:Url`: use `"auto"` (padrão) para detectar automaticamente o IP da rede local (LAN) com fallback para `http://localhost` (no Backend, links enviados durante uma requisição usam a origem do cliente quando não for loopback). Se preferir, defina uma URL fixa.
+- `Cors:AllowedOrigins`: no Backend, `["*"]` permite acesso via `localhost` e outras máquinas da mesma rede local.
+- O SMTP só existe no Email (o Backend não envia e-mails). Senhas ficam apenas no `appsettings.json` real ou em variáveis de ambiente, nunca nos `.example`.
 
 ## Banco de dados
 
 O LabPoint usa só PostgreSQL (18 ou superior, por causa do `uuidv7()`), configurado em `ConnectionStrings:DbConnection`
-no Backend e no Email. Para desenvolver, suba o banco com `docker compose up -d db`. As migrations ficam em
+no Backend e no Email. Para desenvolver, suba o banco e o pgAdmin com `docker compose up -d`. As migrations ficam em
 `Backend/Migrations`.
 
 ## Autenticação pós-quântica
@@ -79,12 +77,10 @@ réplicas diferentes geram chaves incompatíveis. Portanto, essa configuração 
 `PostQuantumJwt:Issuer`, `Audience`, `KeyId` e `LifetimeMinutes` podem ser definidos por configuração; o padrão do
 token é 15 minutos.
 O token não precisa de migration no PostgreSQL. Esses JWTs ML-DSA-65 são destinados a sistemas que controlam o
-emissor e o validador, não a provedores JWT/OIDC genéricos. Em Linux, o runtime precisa de OpenSSL 3.5 ou superior;
-os Dockerfiles do backend usam .NET 10 Alpine 3.24 para fornecer essa versão. O `DataProtection:KeysDirectory`
-configurado no Docker (`/app/data-protection-keys`) é separado da chave ML-DSA e protege os cookies do Identity.
-Esse diretório fica no filesystem do container; se ele for destruído ou reimplantado, as sessões de cookie também
-podem ser invalidadas. Para manter cookies entre deploys, configure `DataProtection__KeysDirectory` para um volume
-persistente acessível no container e remova configurações antigas que apontem para diretórios inacessíveis.
+emissor e o validador, não a provedores JWT/OIDC genéricos. Em Linux, o runtime precisa de OpenSSL 3.5 ou superior.
+O `DataProtection:KeysDirectory` é separado da chave ML-DSA e protege os cookies do Identity.
+Para manter cookies entre reinícios em ambientes efêmeros, configure `DataProtection__KeysDirectory` para um diretório
+persistente acessível pelo processo e remova configurações antigas que apontem para diretórios inacessíveis.
 
 ## Projeto `Core`
 
@@ -100,16 +96,8 @@ SMTP (com novas tentativas) e agenda os avisos de check-in e check-out.
 
 - Local: `cd Email && dotnet run` (usa a seção `Smtp` do `appsettings` do próprio projeto ou variáveis de ambiente;
   com `Smtp:Host` vazio, em Development o e-mail só é escrito no log).
-- Docker: `docker compose up -d --build email` (credenciais via `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`,
-  `SMTP_FROM_ADDRESS` no ambiente ou num `.env` não versionado).
 - Cada aviso de check-in/check-out fica ligado à sessão (`email_outbox.fk_usage_id`) e vence no fim da janela
   (`expires_at`): se o serviço ficar fora do ar até lá, o aviso não é enviado e fica com status 3 (Expirado).
   O Gerenciar check-out mostra a situação dos avisos de cada sessão.
 - Configuração em `EmailService`: `OutboxPollSeconds`, `BatchSize`, `MaxAttempts`, `UsageScanSeconds`,
   `CheckInEmailMinutesBeforeWindow` (15) e `CheckOutEmailMinutesBeforeWindow` (0).
-
-## Deploy na Discloud
-
-Backend e serviço de e-mail sobem como dois apps separados (a Discloud não roda `docker compose`). Os Dockerfiles,
-os `discloud.config`, o script que gera os .zip e as variáveis de ambiente de cada app estão em
-[`discloud/README.md`](discloud/README.md).

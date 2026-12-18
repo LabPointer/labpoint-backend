@@ -1,19 +1,7 @@
 services:
-  backend:
-    image: backend
-    build:
-      context: .
-      dockerfile: Backend/Dockerfile
-
-  email:
-    image: email
-    build:
-      context: .
-      dockerfile: Email/Dockerfile
-
   db:
     # 18 ou superior: as migrations usam uuidv7().
-    image: postgres:18
+    image: postgres:latest
     container_name: pei-db
     restart: unless-stopped
     ports:
@@ -24,7 +12,7 @@ services:
       POSTGRES_DB: pei
 
   pgadmin:
-    image: dpage/pgadmin4
+    image: dpage/pgadmin4:latest
     container_name: pei-pgadmin
     restart: unless-stopped
     ports:
@@ -34,4 +22,3 @@ services:
       PGADMIN_DEFAULT_PASSWORD: pei
     depends_on:
       - db
-

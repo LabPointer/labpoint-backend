@@ -1,22 +1,24 @@
 {
-  // Base do Backend (vale em todos os ambientes). appsettings.{Ambiente}.json sobrescreve só o que muda.
+  // Configuracao unica do Backend (sem appsettings.Development.json).
 
-  // Endereço e porta em que a API escuta (0.0.0.0 = todas as interfaces, necessário dentro de container).
-  // Para trocar sem editar o arquivo: variável de ambiente Urls (ex.: Urls=http://0.0.0.0:5000).
+  // Endereco e porta em que a API escuta (0.0.0.0 = todas as interfaces, acessivel via localhost e rede local).
   "Urls": "http://0.0.0.0:8080",
-  // Banco PostgreSQL (18 ou superior). O serviço de e-mail (projeto Email) precisa apontar para o mesmo banco.
+  // Banco PostgreSQL local (Docker via compose.yaml). O projeto Email precisa apontar para o mesmo banco.
   "ConnectionStrings": {
-    "DbConnection": "Host=<endpoint>.neon.tech;Port=5432;Database=<database>;Username=<usuario>;Password=<senha>;SSL Mode=Require;Timeout=30"
+    "DbConnection": "Host=localhost;Port=5432;Database=pei;Username=pei;Password=pei"
   },
-  // Pasta das chaves do Data Protection (login e links de senha). Vazio = padrão do ASP.NET.
+  // Pasta das chaves do Data Protection (login e links de senha). Vazio = padrao do ASP.NET.
   "DataProtection": {
     "KeysDirectory": ""
   },
+  // "auto" detecta o IP da rede local automaticamente (ou usa a origem da requisicao);
+  // defina uma URL fixa (ex.: "http://localhost") se preferir.
   "Frontend": {
-    "Url": "https://labpoint.vercel.app"
+    "Url": "auto"
   },
+  // "*" permite localhost e qualquer maquina na mesma rede local.
   "Cors": {
-    "AllowedOrigins": ["https://labpoint.vercel.app"]
+    "AllowedOrigins": ["*"]
   },
   "Holidays": {
     "State": "GO",
