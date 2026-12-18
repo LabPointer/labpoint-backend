@@ -145,7 +145,7 @@ public sealed class UsageEmailScheduler(
 
     private void Enqueue(AppDbContext db, DueSession session, string token, bool isCheckIn)
     {
-        var link = $"{frontend.Value.Url.TrimEnd('/')}/usage?token={Uri.EscapeDataString(token)}";
+        var link = $"{frontend.Value.ResolveUrl()}/usage?token={Uri.EscapeDataString(token)}";
         var date = session.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
         var shift = session.Shift switch
         {

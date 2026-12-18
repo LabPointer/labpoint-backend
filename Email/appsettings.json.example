@@ -1,17 +1,17 @@
 {
-  // Base do serviço de e-mail (vale em todos os ambientes). appsettings.{Ambiente}.json sobrescreve só o que muda.
+  // Configuracao unica do servico de e-mail (sem appsettings.Development.json).
 
-  // Mesmo banco PostgreSQL do Backend. No Neon, use a connection string direta (sem "-pooler"): o LISTEN não
-  // funciona pelo pooler.
+  // Mesmo banco PostgreSQL local do Backend (Docker via compose.yaml).
   "ConnectionStrings": {
-    "DbConnection": "Host=<endpoint>.neon.tech;Port=5432;Database=<database>;Username=<usuario>;Password=<senha>;SSL Mode=Require;Timeout=30"
+    "DbConnection": "Host=localhost;Port=5432;Database=pei;Username=pei;Password=pei"
   },
-  // Endereço do frontend, usado nos links de check-in e check-out.
+  // "auto" detecta o IP da rede local automaticamente (com fallback para http://localhost);
+  // usado nos links de check-in e check-out.
   "Frontend": {
-    "Url": "https://labpoint.vercel.app"
+    "Url": "auto"
   },
-  // Credenciais do SMTP: no appsettings.{Ambiente}.json ou em variáveis de ambiente (Smtp__Host, Smtp__Password...).
-  // Com Host vazio, em Development o e-mail só é escrito no log; fora de Development o envio falha.
+  // Credenciais do SMTP (nunca commite senhas reais no arquivo .example).
+  // Com Host vazio, em Development o e-mail so e escrito no log; fora de Development o envio falha.
   "Smtp": {
     "Host": "",
     "Port": 587,

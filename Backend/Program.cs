@@ -19,6 +19,7 @@ using PostQuantum.Identity.DependencyInjection;
 using PostQuantum.Identity.Tokens;
 using PostQuantum.Jwt;
 using Scalar.AspNetCore;
+using Backend.Convention;
 
 var builder = WebApplication.CreateBuilder(args);
 const string cookieOrPostQuantumScheme = "CookieOrPostQuantum";
@@ -52,7 +53,10 @@ builder.Services.Configure<HolidaySettings>(builder.Configuration.GetSection("Ho
 builder.Services.Configure<PostQuantumJwtSettings>(builder.Configuration.GetSection("PostQuantumJwt"));
 
 // Services
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        options.Conventions.Add(new ApiRoutePrefixConvention());
+    })
     .ConfigureApiBehaviorOptions(options =>
     {
         options.InvalidModelStateResponseFactory = context =>
@@ -102,17 +106,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownProxies.Clear();
 });
 
-// Front (Vercel) e API (Discloud) ficam em sites diferentes: para o navegador aceitar e reenviar o cookie nas
-// requisições cross-site (fetch com credentials: "include") ele precisa ser SameSite=None e Secure.
-// Em Development (http://localhost) continua Lax/SameAsRequest, porque SameSite=None exige HTTPS.
-var isDevelopment = builder.Environment.IsDevelopment();
-
+// Cookies funcionam em HTTP local (localhost e IP da rede) com SameSite=Lax e SameAsRequest.
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.Name = "auth-session";
     options.Cookie.HttpOnly = true;
-    options.Cookie.SameSite = isDevelopment ? SameSiteMode.Lax : SameSiteMode.None;
-    options.Cookie.SecurePolicy = isDevelopment ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.ExpireTimeSpan = TimeSpan.FromDays(1);
     options.SlidingExpiration = true;
 
