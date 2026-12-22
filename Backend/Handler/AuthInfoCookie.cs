@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text.Json;
 
 namespace Backend.Handler;
@@ -14,7 +13,7 @@ public static class AuthInfoCookie
     public static void Write(HttpContext ctx, string? username, string registration, IEnumerable<string> roles)
     {
         var cookieData = new { username = username ?? "Não definido", registration, roles };
-        var cookieValue = WebUtility.UrlEncode(JsonSerializer.Serialize(cookieData));
+        var cookieValue = JsonSerializer.Serialize(cookieData);
 
         var options = BuildOptions(ctx.Request);
         options.Expires = DateTimeOffset.UtcNow.AddDays(1);
